@@ -1,0 +1,36 @@
+version: '3.8'
+
+# ==============================================================================
+# STOREX MULTI-ENVIRONMENT ARCHITECTURE - BASE CONFIGURATION
+# File: docker-compose.yml
+# Purpose: Chứa định nghĩa dịch vụ nền tảng dùng chung (DRY Principle)
+# ==============================================================================
+
+services:
+  backend:
+    image: storex-backend:v4
+    environment:
+      - ENV=dev
+    depends_on:
+      - postgres
+    networks:
+      - storex-network
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: storex_db
+      POSTGRES_USER: storex_admin
+      POSTGRES_PASSWORD: storex_secure_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - storex-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  storex-network:
+    driver: bridge

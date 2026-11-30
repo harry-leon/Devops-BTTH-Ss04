@@ -1,0 +1,27 @@
+version: '3.8'
+
+# ==============================================================================
+# STOREX MULTI-ENVIRONMENT ARCHITECTURE - STAGING / DEVELOPMENT OVERRIDE
+# File: docker-compose.override.yml
+# Purpose: Cấu hình môi trường Staging/Dev, tự động merge với docker-compose.yml
+#          khi chạy 'docker-compose up' mà không cần flag -f
+# ==============================================================================
+
+services:
+  backend:
+    environment:
+      - ENV=staging
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      - "8080:8080"      # API HTTP port for internal testing
+      - "5005:5005"      # JVM Remote Debugging socket
+    deploy:
+      replicas: 1        # Chỉ cần 1 replica để tối ưu tài nguyên kiểm thử
+    restart: on-failure  # Chỉ khởi động lại khi crash trong quá trình test
+
+  postgres:
+    ports:
+      - "5432:5432"      # Ánh xạ port để dev/tester kết nối DBeaver, pgAdmin chẩn đoán
+    restart: on-failure

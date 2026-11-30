@@ -1,0 +1,39 @@
+version: '3.8'
+
+# ==============================================================================
+# STOREX MULTI-ENVIRONMENT ARCHITECTURE - PRODUCTION EXTENSION
+# File: docker-compose.prod.yml
+# Purpose: Cấu hình tải cao, sẵn sàng chịu lỗi (HA) & bảo mật nghiêm ngặt cho Production
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# ==============================================================================
+
+services:
+  backend:
+    environment:
+      - ENV=production
+      - DEBUG=false
+      - LOG_LEVEL=INFO
+    ports:
+      - "80:8080"        # Public HTTP port serving end users (không mở debug 5005)
+    restart: always      # Tự động khởi động lại khi crash hoặc máy chủ reboot
+    deploy:
+      replicas: 3        # Chạy 3 replicas để cân bằng tải và tăng tính sẵn sàng (HA)
+      resources:
+        limits:
+          cpus: '1.0'    # Giới hạn tối đa 1.0 Core CPU
+          memory: 512M   # Giới hạn tối đa 512MB RAM chống sập máy chủ do OOM
+        reservations:
+          cpus: '0.25'   # Đảm bảo tối thiểu 0.25 Core CPU cho mỗi replica
+          memory: 256M   # Đảm bảo tối thiểu 256MB RAM sẵn sàng
+
+  postgres:
+    restart: always      # Cơ sở dữ liệu cốt lõi luôn phải tự động khởi động lại
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+        reservations:
+          cpus: '0.50'
+          memory: 512M
+    # Lưu ý bảo mật: Tuyệt đối KHÔNG map port 5432 ra host ở môi trường Production
